@@ -1,4 +1,6 @@
-streamlit>=1.38,<2
+# Web app (deployed on Vercel). The Streamlit UI has its own file:
+# requirements-streamlit.txt
+flask>=3.0,<4
 opencv-python-headless>=4.9,<5
 numpy>=1.26,<3
 pillow>=10.3
