@@ -45,8 +45,9 @@ The deployed version is a small static front end in `public/` talking to a Flask
 |---|---|
 | `public/` | Web front end (HTML, CSS, vanilla JS) and the sample phantom |
 | `api/index.py` | Flask API, deployed as a Vercel Python function |
-| `vercel.json` | Rewrites `/api/*` to the function, sets limits and headers |
-| `app.py` | Streamlit UI: Enhance, Session activity, About |
+| `app.py` | Vercel entrypoint (imports the Flask app) |
+| `vercel.json` | Security headers |
+| `streamlit_app.py` | Streamlit UI: Enhance, Session activity, About |
 | `enhancer/processing.py` | Pure functions, RGB `uint8` in and out, unit-tested |
 | `assets/sample-phantom.png` | Synthetic low-contrast phantom for the demo |
 | `tests/` | Processing tests plus a Streamlit `AppTest` click-through |
@@ -69,7 +70,7 @@ python api/index.py
 
 # Streamlit version
 pip install -r requirements-streamlit.txt
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
 
 ## Tests
@@ -83,6 +84,6 @@ pytest -q
 
 ## Deploy
 
-**Vercel (web app):** import the repository; `vercel.json` does the rest. No secrets or environment variables are needed. Every push to `main` deploys to production and every pull request gets a preview.
+**Vercel (web app):** import the repository. Vercel detects the Flask app in `app.py` and serves `public/` from its CDN. No secrets or environment variables are needed. Every push to `main` deploys to production and every pull request gets a preview.
 
-**Streamlit Community Cloud (optional):** New app → this repository → `app.py`, and set the requirements file to `requirements-streamlit.txt`.
+**Streamlit Community Cloud (optional):** New app → this repository → `streamlit_app.py`, and set the requirements file to `requirements-streamlit.txt`.

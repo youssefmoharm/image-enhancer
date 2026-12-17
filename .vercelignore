@@ -2,7 +2,7 @@ tests/
 legacy/
 docs/
 assets/
-app.py
+streamlit_app.py
 .streamlit/
 requirements-dev.txt
 requirements-streamlit.txt
