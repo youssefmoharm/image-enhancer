@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/youssefmoharm/image-enhancer/actions/workflows/ci.yml/badge.svg)](https://github.com/youssefmoharm/image-enhancer/actions/workflows/ci.yml)
 
-**Live demo:** _added after deployment to Streamlit Community Cloud_
+**Live demo:** _link added after the first production deploy_
 
-![Screenshot](docs/screenshot.png)
+![Lightbox web app comparing a phantom before and after CLAHE](docs/web.png)
 
-A Streamlit app that applies classic OpenCV image-processing techniques to medical images (X-rays, CT/MRI slices, microscopy) so that low-contrast or noisy structures are easier to see. Upload an image or use the built-in synthetic phantom, apply a technique, compare before and after, chain techniques, and download the result.
+A web app (and a Streamlit version) that applies classic OpenCV image-processing techniques to medical images (X-rays, CT/MRI slices, microscopy) so that low-contrast or noisy structures are easier to see. Upload an image or use the built-in synthetic phantom, apply a technique, compare before and after, chain techniques, and download the result.
 
 > Educational project. Enhanced images are not intended for clinical diagnosis.
 
@@ -24,10 +24,28 @@ A Streamlit app that applies classic OpenCV image-processing techniques to medic
 | Median denoise | Remove impulse noise | 3×3 `cv2.medianBlur` |
 | Non-local means denoise | Remove grainy sensor noise | `cv2.fastNlMeansDenoisingColored` |
 
+## Web app
+
+The deployed version is a small static front end in `public/` talking to a Flask function in `api/index.py`, hosted on Vercel.
+
+- Drag the divider to compare before and after, or use the arrow keys.
+- The luminance histogram and contrast figure (standard deviation of brightness) show what a technique actually changed.
+- **Keep and chain** feeds a result back in, so you can add noise, then remove it with a median filter, then sharpen.
+- Images up to 4 MB are accepted and scaled to at most 1600 px on the long side.
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| `GET` | `/api/techniques` | | List of `{key, label, description}` |
+| `POST` | `/api/enhance` | multipart: `image`, `technique` | `image/png` |
+| `GET` | `/api/health` | | `{"status": "ok"}` |
+
 ## Architecture
 
 | Path | Purpose |
 |---|---|
+| `public/` | Web front end (HTML, CSS, vanilla JS) and the sample phantom |
+| `api/index.py` | Flask API, deployed as a Vercel Python function |
+| `vercel.json` | Rewrites `/api/*` to the function, sets limits and headers |
 | `app.py` | Streamlit UI: Enhance, Session activity, About |
 | `enhancer/processing.py` | Pure functions, RGB `uint8` in and out, unit-tested |
 | `assets/sample-phantom.png` | Synthetic low-contrast phantom for the demo |
@@ -44,7 +62,13 @@ A Streamlit app that applies classic OpenCV image-processing techniques to medic
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
+
+# Web app at http://127.0.0.1:5173
 pip install -r requirements.txt
+python api/index.py
+
+# Streamlit version
+pip install -r requirements-streamlit.txt
 streamlit run app.py
 ```
 
@@ -55,8 +79,10 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-21 tests: every technique returns a valid image, contrast methods widen the intensity range, Canny finds a square's outline, median filtering removes salt-and-pepper noise, colour order is preserved, and a full UI click-through. CI runs them on Python 3.11 to 3.13.
+35 tests: the web API (every technique, downscaling, bad input, size limit), every technique returns a valid image, contrast methods widen the intensity range, Canny finds a square's outline, median filtering removes salt-and-pepper noise, colour order is preserved, and a full UI click-through. CI runs them on Python 3.11 to 3.13.
 
 ## Deploy
 
-Streamlit Community Cloud: **New app** → this repository → `app.py`. No secrets needed.
+**Vercel (web app):** import the repository; `vercel.json` does the rest. No secrets or environment variables are needed. Every push to `main` deploys to production and every pull request gets a preview.
+
+**Streamlit Community Cloud (optional):** New app → this repository → `app.py`, and set the requirements file to `requirements-streamlit.txt`.
