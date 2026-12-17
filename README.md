@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/youssefmoharm/image-enhancer/actions/workflows/ci.yml/badge.svg)](https://github.com/youssefmoharm/image-enhancer/actions/workflows/ci.yml)
 
-**Live demo:** _link added after the first production deploy_
+**Live demo:** https://image-enhancer-ten-kappa.vercel.app
 
 ![Lightbox web app comparing a phantom before and after CLAHE](docs/web.png)
 
