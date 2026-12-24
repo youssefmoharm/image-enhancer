@@ -87,3 +87,7 @@ pytest -q
 **Vercel (web app):** import the repository. Vercel detects the Flask app in `app.py` and serves `public/` from its CDN. No secrets or environment variables are needed. Every push to `main` deploys to production and every pull request gets a preview.
 
 **Streamlit Community Cloud (optional):** New app → this repository → `streamlit_app.py`, and set the requirements file to `requirements-streamlit.txt`.
+
+## Licence
+
+[MIT](LICENSE)
